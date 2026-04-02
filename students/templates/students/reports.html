@@ -1,0 +1,150 @@
+{% extends 'students/base.html' %}
+{% block title %}Reports - SMS{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+    <!-- Grade Distribution Chart -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-semibold"><i class="fas fa-chart-bar me-2 text-primary"></i>Grade Distribution</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="gradeChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Students -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header py-3 px-4">
+                <h6 class="mb-0 fw-semibold"><i class="fas fa-trophy me-2 text-warning"></i>Top Students by GPA</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0">
+                    <thead><tr>
+                        <th class="px-4">#</th>
+                        <th>Student</th>
+                        <th>Department</th>
+                        <th>Avg GPA</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for s in top_students %}
+                    <tr>
+                        <td class="px-4">
+                            {% if forloop.counter == 1 %}
+                                <i class="fas fa-medal text-warning"></i>
+                            {% elif forloop.counter == 2 %}
+                                <i class="fas fa-medal" style="color:#94a3b8;"></i>
+                            {% elif forloop.counter == 3 %}
+                                <i class="fas fa-medal" style="color:#d97706;"></i>
+                            {% else %}
+                                {{ forloop.counter }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'student_detail' s.pk %}" class="text-decoration-none fw-semibold">
+                                {{ s.get_full_name }}
+                            </a><br>
+                            <small class="text-muted">{{ s.student_id }}</small>
+                        </td>
+                        <td><small>{{ s.department.code|default:"—" }}</small></td>
+                        <td>
+                            <span class="badge bg-primary">{{ s.avg_gp|floatformat:2 }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-4">No grade data available.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Course Attendance Table -->
+<div class="card">
+    <div class="card-header py-3 px-4">
+        <h6 class="mb-0 fw-semibold"><i class="fas fa-calendar-check me-2 text-success"></i>Attendance by Course</h6>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th class="px-4">Course</th>
+                <th>Code</th>
+                <th>Department</th>
+                <th>Total Sessions</th>
+                <th>Present</th>
+                <th>Attendance Rate</th>
+            </tr></thead>
+            <tbody>
+            {% for c in course_attendance %}
+            <tr>
+                <td class="px-4 fw-semibold">{{ c.name }}</td>
+                <td><span class="badge bg-light text-dark">{{ c.code }}</span></td>
+                <td>{{ c.department.name }}</td>
+                <td>{{ c.total }}</td>
+                <td>{{ c.present }}</td>
+                <td>
+                    {% if c.total > 0 %}
+                        {% widthratio c.present c.total 100 as rate %}
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height:8px; max-width:120px;">
+                                <div class="progress-bar
+                                    {% if rate >= 75 %}bg-success{% elif rate >= 50 %}bg-warning{% else %}bg-danger{% endif %}"
+                                    style="width:{{ rate }}%">
+                                </div>
+                            </div>
+                            <small class="fw-semibold">{{ rate }}%</small>
+                        </div>
+                    {% else %}
+                        <small class="text-muted">No data</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No attendance data available.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const gradeLabels = [{% for g in grade_dist %}"{{ g.grade }}"{% if not forloop.last %},{% endif %}{% endfor %}];
+const gradeCounts = [{% for g in grade_dist %}{{ g.count }}{% if not forloop.last %},{% endif %}{% endfor %}];
+
+const gradeColors = {
+    'A+': '#16a34a', 'A': '#22c55e', 'A-': '#4ade80',
+    'B+': '#2563eb', 'B': '#3b82f6', 'B-': '#60a5fa',
+    'C+': '#d97706', 'C': '#f59e0b', 'D': '#f97316', 'F': '#dc2626'
+};
+const bgColors = gradeLabels.map(g => gradeColors[g] || '#94a3b8');
+
+new Chart(document.getElementById('gradeChart'), {
+    type: 'bar',
+    data: {
+        labels: gradeLabels,
+        datasets: [{
+            label: 'Number of Students',
+            data: gradeCounts,
+            backgroundColor: bgColors,
+            borderRadius: 6,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+{% endblock %}

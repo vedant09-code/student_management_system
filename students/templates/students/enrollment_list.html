@@ -1,0 +1,71 @@
+{% extends 'students/base.html' %}
+{% block title %}Enrollments - SMS{% endblock %}
+{% block page_title %}Enrollments{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <h6 class="mb-0 fw-semibold">All Enrollments</h6>
+        <a href="{% url 'enrollment_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>New Enrollment
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th class="px-4">Student</th>
+                <th>Course</th>
+                <th>Department</th>
+                <th>Enrolled On</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for e in enrollments %}
+            <tr>
+                <td class="px-4">
+                    <div class="fw-semibold">{{ e.student.get_full_name }}</div>
+                    <small class="text-muted">{{ e.student.student_id }}</small>
+                </td>
+                <td>
+                    <div class="fw-semibold">{{ e.course.code }}</div>
+                    <small class="text-muted">{{ e.course.name }}</small>
+                </td>
+                <td>{{ e.course.department.name }}</td>
+                <td>{{ e.enrolled_on }}</td>
+                <td>
+                    <span class="badge badge-{{ e.status }} px-2 py-1 rounded-pill">
+                        {{ e.get_status_display }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'enrollment_delete' e.pk %}" class="btn btn-sm btn-light text-danger" title="Remove">
+                        <i class="fas fa-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No enrollments found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if enrollments.has_other_pages %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">Page {{ enrollments.number }} of {{ enrollments.paginator.num_pages }}</small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                {% if enrollments.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ enrollments.previous_page_number }}">«</a></li>
+                {% endif %}
+                <li class="page-item active"><a class="page-link" href="#">{{ enrollments.number }}</a></li>
+                {% if enrollments.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ enrollments.next_page_number }}">»</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

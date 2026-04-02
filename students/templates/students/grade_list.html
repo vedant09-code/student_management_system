@@ -1,0 +1,83 @@
+{% extends 'students/base.html' %}
+{% block title %}Grades - SMS{% endblock %}
+{% block page_title %}Grade Records{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <h6 class="mb-0 fw-semibold">Grade Records</h6>
+        <a href="{% url 'grade_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Grade
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th class="px-4">Student</th>
+                <th>Course</th>
+                <th>Marks</th>
+                <th>Percentage</th>
+                <th>Grade</th>
+                <th>Grade Point</th>
+                <th>Exam Date</th>
+                <th>Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for g in grades %}
+            <tr>
+                <td class="px-4">
+                    <div class="fw-semibold">{{ g.student.get_full_name }}</div>
+                    <small class="text-muted">{{ g.student.student_id }}</small>
+                </td>
+                <td><span class="badge bg-light text-dark">{{ g.course.code }}</span></td>
+                <td>{{ g.marks_obtained }}/{{ g.total_marks }}</td>
+                <td>
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="progress flex-grow-1" style="height:6px; width:70px;">
+                            <div class="progress-bar bg-primary" style="width:{{ g.get_percentage }}%"></div>
+                        </div>
+                        <small>{{ g.get_percentage }}%</small>
+                    </div>
+                </td>
+                <td>
+                    {% if g.grade == 'A+' or g.grade == 'A' %}
+                        <span class="badge bg-success fs-6 px-2">{{ g.grade }}</span>
+                    {% elif g.grade == 'F' %}
+                        <span class="badge bg-danger fs-6 px-2">{{ g.grade }}</span>
+                    {% else %}
+                        <span class="badge bg-primary fs-6 px-2">{{ g.grade }}</span>
+                    {% endif %}
+                </td>
+                <td><strong>{{ g.grade_point }}</strong></td>
+                <td>{{ g.exam_date }}</td>
+                <td>
+                    <a href="{% url 'grade_edit' g.pk %}" class="btn btn-sm btn-light" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8" class="text-center text-muted py-4">No grade records yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if grades.has_other_pages %}
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">Page {{ grades.number }} of {{ grades.paginator.num_pages }}</small>
+        <nav>
+            <ul class="pagination pagination-sm mb-0">
+                {% if grades.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ grades.previous_page_number }}">«</a></li>
+                {% endif %}
+                <li class="page-item active"><a class="page-link" href="#">{{ grades.number }}</a></li>
+                {% if grades.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ grades.next_page_number }}">»</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

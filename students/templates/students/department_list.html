@@ -1,0 +1,49 @@
+{% extends 'students/base.html' %}
+{% block title %}Departments - SMS{% endblock %}
+{% block page_title %}Departments{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <h6 class="mb-0 fw-semibold">All Departments <span class="badge bg-primary ms-2">{{ departments.count }}</span></h6>
+        <a href="{% url 'department_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Department
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th class="px-4">Department Name</th>
+                <th>Code</th>
+                <th>Description</th>
+                <th>Students</th>
+                <th>Courses</th>
+                <th>Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for d in departments %}
+            <tr>
+                <td class="px-4 fw-semibold">{{ d.name }}</td>
+                <td><span class="badge bg-primary">{{ d.code }}</span></td>
+                <td><small class="text-muted">{{ d.description|truncatechars:60|default:"—" }}</small></td>
+                <td><span class="badge bg-success">{{ d.student_count }}</span></td>
+                <td><span class="badge bg-info text-dark">{{ d.course_count }}</span></td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'department_edit' d.pk %}" class="btn btn-sm btn-light" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'department_delete' d.pk %}" class="btn btn-sm btn-light text-danger" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No departments yet. <a href="{% url 'department_create' %}">Create one.</a></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

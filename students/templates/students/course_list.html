@@ -1,0 +1,58 @@
+{% extends 'students/base.html' %}
+{% block title %}Courses - SMS{% endblock %}
+{% block page_title %}Courses{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-3 px-4">
+        <h6 class="mb-0 fw-semibold">All Courses <span class="badge bg-primary ms-2">{{ courses.count }}</span></h6>
+        <a href="{% url 'course_create' %}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add Course
+        </a>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead><tr>
+                <th class="px-4">Course Name</th>
+                <th>Code</th>
+                <th>Department</th>
+                <th>Credits</th>
+                <th>Instructor</th>
+                <th>Enrolled</th>
+                <th>Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for c in courses %}
+            <tr>
+                <td class="px-4">
+                    <div class="fw-semibold">{{ c.name }}</div>
+                    {% if c.description %}
+                    <small class="text-muted">{{ c.description|truncatechars:60 }}</small>
+                    {% endif %}
+                </td>
+                <td><span class="badge bg-light text-dark">{{ c.code }}</span></td>
+                <td>{{ c.department.name }}</td>
+                <td><span class="badge bg-info text-dark">{{ c.credits }} cr</span></td>
+                <td>{{ c.instructor|default:"—" }}</td>
+                <td>
+                    <span class="badge bg-success">{{ c.enrolled_count }} students</span>
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{% url 'course_edit' c.pk %}" class="btn btn-sm btn-light" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'course_delete' c.pk %}" class="btn btn-sm btn-light text-danger" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No courses found. <a href="{% url 'course_create' %}">Add one now.</a></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
